@@ -29,6 +29,19 @@ class Dataset:
     @staticmethod
     def loadDigits():
         return skl.load_digits(return_X_y=True)
+
+    @staticmethod
+    def loadMNIST():
+        X, y = skl.fetch_openml(
+            "mnist_784",
+            version=1,
+            return_X_y=True,
+            as_frame=False,
+            parser="liac-arff",
+        )
+        X = X.astype("float32") / 255.0
+        y = y.astype(int)
+        return X, y
     
     @staticmethod
     def loadAdultCensus():

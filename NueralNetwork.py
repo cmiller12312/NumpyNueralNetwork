@@ -179,7 +179,7 @@ class NeuralNetwork:
                 lastLoss = averageLoss
                 if patience >= 10:
                     break
-                # print(epoch)
+                print(epoch)
         print("Total times weights updated: ", timesUpdated)
 
     def MSElossSingle(self, predicted, actual, derivative=False):
@@ -189,6 +189,8 @@ class NeuralNetwork:
         return numpy.mean(0.5 * numpy.square(predicted - actual))
 
     def crossEntropySingle(self, predicted, actual, derivative=False):
+        predicted = numpy.clip(predicted, 1e-15, 1 - 1e-15)
+
         if derivative:
             return -(numpy.divide(actual,predicted))
         return -numpy.sum(actual * numpy.log(predicted))
@@ -303,7 +305,7 @@ class NeuralNetwork:
         return weightGradients, biasGradients
 
 if __name__ == "__main__":
-    X, y = Dataset.loadDigits()
+    X, y = Dataset.loadMNIST()
 
     X = numpy.array(X, dtype=float)
     y = numpy.array(y)
@@ -311,12 +313,12 @@ if __name__ == "__main__":
     numClasses = len(numpy.unique(y))
 
     nn = NeuralNetwork(
-        layers=[X.shape[1],64,64, numClasses],
+        layers=[X.shape[1],256,128, numClasses],
         learningRate=0.01,
         OutputActivation="softmax",
         lossFunction="crossEntropy",
         convergenceMargin=1e-5,
-        batchSize=5
+        batchSize=64
     )
 
     indices = numpy.random.permutation(len(X))
@@ -383,12 +385,12 @@ if __name__ == "__main__":
 
     #comparing it to skikit to test if it works as well as config
     clf = MLPClassifier(
-        hidden_layer_sizes=(64,64),
+        hidden_layer_sizes=(128,128),
         activation="relu",
         solver="sgd",
         learning_rate="constant",
         learning_rate_init=0.01,
-        batch_size=5,
+        batch_size=32,
         momentum=0,
         max_iter=5000,
         random_state=42
